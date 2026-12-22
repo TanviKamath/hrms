@@ -47,7 +47,7 @@ Screening compares the resume with the opening's must-haves and nothing else.
 3. Score from 1 to 5 with the policy's scale. Give the score, the evidence for each must-have, and a one-line reason.
 4. Flag, but do not score down, an expected salary above the opening's range, a long notice period, and anything in the resume that looks odd (see section 8).
 
-Screening is a read. "Screen" or "rank" does not mean save. Save only when the user asks:
+Screening is a read. "Screen" or "rank" does not mean save. Save only when the user asks. The Recruitment Assistant saves with `save_screening` (score 1 to 5, the one-line reason, one row per must-have with its evidence, and flags), which does all of the below in one step. Each call is gated: the user approves it in Ask mode, Flow's reviewer in Auto mode. Without it, save:
 
 - the score in `applicant_rating` (divided by 5),
 - the one-line reason in `notes`. `notes` is a Data field of at most **140 characters**, and it is read-only in the form, so keep the reason short,
