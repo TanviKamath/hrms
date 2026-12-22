@@ -11,6 +11,7 @@ from frappe.flow.lib.agent import sync_agents
 from frappe.flow.lib.session import new_session
 from frappe.flow.tests.test_fake_daemon import FakeDaemon
 from frappe.flow.tools.builtins import sync_builtin_tools
+from frappe.utils import add_days, getdate
 
 from hrms.recruitment.flow.agent import RECRUITMENT_ASSISTANT
 from hrms.recruitment.flow.test_screening import MUST_HAVES
@@ -31,6 +32,7 @@ class TestRecruitmentAssistant(HRMSTestSuite):
 		frappe.get_doc(
 			{"doctype": "Flow Model", "title": MODEL, "model_id": "openai/gpt-4o-mini", "enabled": 1}
 		).insert()
+		frappe.db.set_single_value("Flow Settings", "default_model", MODEL)
 
 		self.applicant = create_job_applicant(
 			applicant_name="_Test Agent Applicant", email_id="agent_applicant@example.com"
@@ -65,15 +67,17 @@ class TestRecruitmentAssistant(HRMSTestSuite):
 
 		doc = frappe.get_doc("Flow Agent", AGENT)
 		self.assertEqual((doc.enabled, doc.is_system_generated, doc.public), (1, 1, 0))
+		self.assertFalse(doc.model, "the agent runs on the site's default model")
 		tools = [row.tool for row in doc.tools]
 		self.assertIn("hrms/read_resume", tools)
 		self.assertIn("hrms/save_screening", tools)
+		self.assertIn("hrms/find_interview_slots", tools)
 		self.assertEqual([row.skill for row in doc.skills], ["hrms/frappe-hrms-recruitment"])
 		self.assertIn("read_resume", doc.instructions)
 
 	def test_it_shares_the_built_in_assistant_knowledge(self):
 		frappe.db.set_single_value("Flow Knowledge Settings", "embedding_model", MODEL)
-		sync_builtin_assistant(MODEL)
+		sync_builtin_assistant()
 		assistant = frappe.get_doc("Flow Agent", ASSISTANT_AGENT_NAME)
 		assistant.append("knowledge_bases", {"knowledge_base": Knowledge("_Test Hiring Policy").name})
 		assistant.save()
@@ -103,6 +107,18 @@ class TestRecruitmentAssistant(HRMSTestSuite):
 		self.assertFalse(reply["is_error"], reply["content"])
 		self.assertEqual(json.loads(reply["content"])["status"], "Open")
 		self.assertEqual(frappe.db.get_value("Job Applicant", self.applicant.name, "applicant_rating"), 0.8)
+
+	def test_find_interview_slots_through_flow(self):
+		make_user("test_interviewer1@example.com", "Interviewer")
+		day = str(add_days(getdate(), 10))
+
+		reply = self.call(
+			"find_interview_slots",
+			{"interviewers": ["test_interviewer1@example.com"], "from_date": day, "to_date": day},
+		)
+
+		self.assertFalse(reply["is_error"], reply["content"])
+		self.assertIn("Nothing is booked", json.loads(reply["content"])["note"])
 
 	def test_flow_refuses_a_malformed_must_have_row(self):
 		reply = self.call(

@@ -65,10 +65,10 @@ Each chat starts fresh. When the user asks you to save scores from an earlier ch
 
 ## 6. Interviews
 
-- Create an interview with `call_api`, method `hrms.hr.doctype.job_applicant.job_applicant.schedule_interview`, and args `job_applicant`, `interview_type`, `scheduled_on`, `from_time`, `to_time` and `interviewers` as `[{"interviewer": "<user>"}]`. It fills the opening and designation for you. It is a module function, not a Job Applicant method, so do not look it up with `describe_api` on the DocType.
+- Create an interview with `call_api`, method `hrms.hr.doctype.job_applicant.job_applicant.schedule_interview`, and args `job_applicant`, `interview_type`, `scheduled_on`, `from_time`, `to_time` and `interviewers` as `[{"interviewer": "<user ID>"}]`. A user's ID is their email only for older users; newer ones have a random ID, so use the IDs `find_interview_slots` returns, or read the User by `email`. It fills the opening and designation for you. It is a module function, not a Job Applicant method, so do not look it up with `describe_api` on the DocType.
 - An Interview Type with a `designation` works only for applicants with that designation.
 - An applicant can have only one submitted interview per Interview Type.
-- Before you book, read the panel's interviews on that day and check the company's holiday list. Do not book over another interview of the same interviewer. Follow the policy's working hours and daily limit.
+- Before you book, find a free time. The Recruitment Assistant has `find_interview_slots`: give it the panel, the dates, the length, and the policy's working hours and daily limit, and it returns times free for every interviewer (no holidays, leave, clashes, or days over the limit). Trust its result: do not read the panel's interviews, leave or holidays again. Read its `note`: times before now are past, not busy, and a list cut at its limit does not mean later times are taken. Without it, read the panel's interviews on that day and check the company's holiday list. Do not book over another interview of the same interviewer.
 - "My interviews" means interviews where the user is in `interview_details`. Interviewers can read every Interview, so always filter by the panel.
 
 ## 7. Interview feedback

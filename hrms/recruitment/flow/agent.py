@@ -21,14 +21,9 @@ def get_agents() -> list:
 	from frappe.flow.knowledge import Knowledge
 	from frappe.flow.tools.builtins import BUILTIN_TOOLS
 
+	from hrms.recruitment.flow.interviews import find_interview_slots
 	from hrms.recruitment.flow.resume import read_resume
 	from hrms.recruitment.flow.screening import save_screening
-
-	model = frappe.db.get_value("Flow Agent", ASSISTANT_AGENT_NAME, "model") or frappe.db.get_value(
-		"Flow Model", {"enabled": 1}, "name"
-	)
-	if not model:
-		return []
 
 	# a code agent's knowledge is locked, so it shares what the site gave the built-in assistant
 	knowledge = [
@@ -42,10 +37,9 @@ def get_agents() -> list:
 	return [
 		Agent(
 			name=RECRUITMENT_ASSISTANT,
-			model=model,
 			description=_("Screens applicants, schedules interviews and summarises feedback in Frappe HR."),
 			instructions=ASSISTANT_INSTRUCTIONS + RECRUITMENT_INSTRUCTIONS,
-			tools=[*BUILTIN_TOOLS, read_resume, save_screening],
+			tools=[*BUILTIN_TOOLS, read_resume, save_screening, find_interview_slots],
 			knowledge=knowledge,
 			skills=["frappe-hrms-recruitment"],
 			max_iterations=ASSISTANT_MAX_ITERATIONS,

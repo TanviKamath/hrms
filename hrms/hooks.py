@@ -107,7 +107,11 @@ after_install = "hrms.install.after_install"
 after_migrate = "hrms.setup.update_select_perm_after_install"
 
 flow_agents = ["hrms.recruitment.flow.agent.get_agents"]
-flow_tools = ["hrms.recruitment.flow.resume.read_resume", "hrms.recruitment.flow.screening.save_screening"]
+flow_tools = [
+	"hrms.recruitment.flow.resume.read_resume",
+	"hrms.recruitment.flow.screening.save_screening",
+	"hrms.recruitment.flow.interviews.find_interview_slots",
+]
 
 setup_wizard_requires = "assets/hrms/js/setup_wizard.js"
 setup_wizard_stages = "hrms.setup_wizard.get_setup_stages"
