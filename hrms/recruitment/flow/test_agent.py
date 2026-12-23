@@ -72,6 +72,7 @@ class TestRecruitmentAssistant(HRMSTestSuite):
 		self.assertIn("hrms/read_resume", tools)
 		self.assertIn("hrms/save_screening", tools)
 		self.assertIn("hrms/find_interview_slots", tools)
+		self.assertIn("hrms/summarise_feedback", tools)
 		self.assertEqual([row.skill for row in doc.skills], ["hrms/frappe-hrms-recruitment"])
 		self.assertIn("read_resume", doc.instructions)
 

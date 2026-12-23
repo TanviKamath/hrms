@@ -24,7 +24,7 @@ def read_resume(job_applicant: ApplicantName, *, ctx: ToolContext) -> dict:
 			_("Job Applicant {0} not found.").format(job_applicant), title=_("Job Applicant Not Found")
 		)
 
-	if not can_read_resume(applicant.name, ctx.user):
+	if not may_see_applicant(applicant.name, ctx.user):
 		frappe.throw(
 			_(
 				"You cannot read the resume of {0}: only applicants you may open, or whose interview you are on."
@@ -52,7 +52,8 @@ def read_resume(job_applicant: ApplicantName, *, ctx: ToolContext) -> dict:
 	}
 
 
-def can_read_resume(job_applicant: str, user: str) -> bool:
+def may_see_applicant(job_applicant: str, user: str) -> bool:
+	# HR, or an interviewer on one of the applicant's interviews: who may see a resume or its feedback
 	if frappe.has_permission("Job Applicant", "read", job_applicant, user=user):
 		return True
 

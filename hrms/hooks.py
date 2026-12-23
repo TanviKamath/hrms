@@ -111,6 +111,7 @@ flow_tools = [
 	"hrms.recruitment.flow.resume.read_resume",
 	"hrms.recruitment.flow.screening.save_screening",
 	"hrms.recruitment.flow.interviews.find_interview_slots",
+	"hrms.recruitment.flow.feedback.summarise_feedback",
 ]
 
 setup_wizard_requires = "assets/hrms/js/setup_wizard.js"
